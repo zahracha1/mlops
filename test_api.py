@@ -1,48 +1,44 @@
-# ===== 1. Imports =====
-import requests  # client HTTP minimal pour interroger l'API
+import requests  # Envoyer des requêtes HTTP depuis Python
 
+URL = "http://localhost:8001";  
+# L'adresse de notre API
 
-# ===== 2. Configuration =====
-URL = "http://localhost:8000"  # adresse locale de l'API Churn
+# 1. L'API est-elle en vie ?
+print("GET /health ->", requests.get(URL + "/health").json())
 
-
-# ===== 3. Vérification de l'état de l'API =====
-response = requests.get(f"{URL}/health")
-print(f"GET /health → {response.json()}")
-
-
-# ===== 4. Client « à risque » : faible consommation, faible ancienneté =====
-client_1 = {
+# 2. Un client à faible consommation et faible ancienneté
+client = {
     "age": 35,
     "salaire": 2500,
     "abonnement": "Standard",
     "anciennete": 1,
-    "consommation": 10,
+    "consommation": 10
 }
-# json= sérialise automatiquement le dictionnaire en JSON et
-# positionne le header Content-Type: application/json
-response = requests.post(f"{URL}/predict", json=client_1)
-print(f"POST /predict (client 1) → {response.status_code} {response.json()}")
 
+r = requests.post(
+    URL + "/predict",
+    json=client
+)  # json= : envoie le dictionnaire en JSON
 
-# ===== 5. Client « fidèle » : forte consommation, forte ancienneté =====
-client_2 = {
+print("POST /predict (client 1) ->", r.status_code, r.json())
+
+# 3. Un client fidèle : forte consommation, forte ancienneté
+client2 = {
     "age": 50,
     "salaire": 4000,
     "abonnement": "Premium",
     "anciennete": 10,
-    "consommation": 80,
+    "consommation": 80
 }
-response = requests.post(f"{URL}/predict", json=client_2)
-print(f"POST /predict (client 2) → {response.status_code} {response.json()}")
 
+r = requests.post(URL + "/predict", json=client2)
 
-# ===== 6. Cas d'erreur volontaire : champ 'age' en texte =====
-# dict(...) crée une copie de client_1 avec 'age' remplacé par "abc"
-mauvais_client = {**client_1, "age": "abc"}
-response = requests.post(f"{URL}/predict", json=mauvais_client)
+print("POST /predict (client 2) ->", r.status_code, r.json())
 
-# FastAPI/Pydantic renvoie un code 422 (Unprocessable Entity) :
-# le corps contient la liste 'detail' des erreurs de validation.
-print(f"POST /predict (age='abc') → {response.status_code}")
-print(f"Message : {response.json()['detail'][0]['msg']}")
+# 4. Une erreur volontaire : l'âge est du texte
+mauvais = dict(client, age="abc")  # Copie de client avec age modifié
+
+r = requests.post(URL + "/predict", json=mauvais)
+
+print("POST /predict (age='abc') ->", r.status_code)
+print("Message :", r.json()["detail"][0]["msg"])
