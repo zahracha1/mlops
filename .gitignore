@@ -1,0 +1,27 @@
+# Environnement Python
+venv/
+.venv/
+env/
+
+# Fichiers Python temporaires
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# MLflow
+mlruns/
+mlflow.db/
+
+# Modèles générés
+model/
+model_export/
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+token
+
+# Fichiers système et éditeurs
+.DS_Store
+.vscode/
